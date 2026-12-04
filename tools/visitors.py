@@ -19,8 +19,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 API = "https://sumitbanik.goatcounter.com/api/v0"
-START = "2026-11-19T19:00:00Z"                 # counting started again on 19 November 2026 at 11:00 in California, as asked
-                                               # (before that, from 7 October 2026 at 12:00 in Zürich)
+START = "2026-12-04T05:00:00Z"                 # counting started again on 3 December 2026 at 21:00 in California, as asked,
+                                               # counting each visitor once in 8 hours (before that, from 19 November and 7 October)
+SINCE = "2026-12-03"                           # the day it started, in California, as the footer gives it
                                                # (GoatCounter keeps its numbers by the hour, so a start is on the hour)
 OUT = Path("assets/visitors.json")
 
@@ -53,7 +54,7 @@ def get(path, token, **params):
 def collect(token):
     end = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
     if end <= datetime.strptime(START, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc):
-        return dict(total=0, since=START[:10], countries=[])    # the count has not begun yet: nothing to ask for
+        return dict(total=0, since=SINCE, countries=[])    # the count has not begun yet: nothing to ask for
     span = dict(start=START, end=end.strftime("%Y-%m-%dT%H:%M:%SZ"))   # up to the end of the current hour
     total = int(get("/stats/total", token, **span).get("total") or 0)
     where = json.loads(Path("assets/map/countries.json").read_text(encoding="utf-8"))
@@ -77,7 +78,7 @@ def collect(token):
             c["x"], c["y"] = where[code][:2]
     ranked = sorted((c for c in countries.values() if c["v"] > 0), key=lambda c: (-c["v"], c["n"]))
     total = max(total, sum(c["v"] for c in ranked))   # GoatCounter updates its total and its places apart: never fewer than they add up to
-    return dict(total=total, since=START[:10], countries=ranked)
+    return dict(total=total, since=SINCE, countries=ranked)
 
 
 def report(line, level="notice"):

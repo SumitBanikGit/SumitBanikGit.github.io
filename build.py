@@ -43,6 +43,11 @@ PROFILE = {
 # --------------------------------------------------------------------------
 PUBS = [
     dict(kind="preprint", year=2026, topic="fi pheno",
+         title="A recipe for computing soft corrections to Higgs production at N<sup>4</sup>LO in QCD",
+         authors="S. Banik, X. Guan, B. Mistlberger, M. S. Ruf, A. Suresh",
+         ref="Preprint (2026)",
+         arxiv="2612.02566", inspire="3236782"),
+    dict(kind="preprint", year=2026, topic="fi pheno",
          title="Triple exchange at the cosmological collider in closed form",
          authors="T. Ahmed, S. Banik, S. M. Hasan, A. Rapakoulias",
          ref="Preprint (2026)",
@@ -216,6 +221,8 @@ PUBS = [
 # written exactly as on arXiv, and the wording has no colons, semicolons or dashes.
 # Each item links to where the site says more about it.
 NEWS = [
+    ("2026", "A recipe for computing soft corrections to Higgs production at N<sup>4</sup>LO in QCD, a new preprint on arXiv.",
+     "publications.html#arxiv-2612.02566"),
     ("2026", "Triple Exchange at the Cosmological Collider in Closed Form, a new preprint on arXiv.",
      "publications.html#arxiv-2611.20356"),
     ("2026", "Invited virtual talk at <b>CERN</b>, FCC Precision Calculations Working Group.", "talk:FCC Precision Calculations"),
@@ -224,7 +231,6 @@ NEWS = [
     ("2026", "<b>HyperPrecision</b> published in <i>Computer Physics Communications</i>.", "software.html#hyperprecision"),
     ("2026", "Two-loop anomalous dimensions for baryon-number-violating operators in SMEFT published in <i>JHEP</i>.",
      "publications.html#arxiv-2510.08682"),
-    ("2026", "Joined the <b>Fundamental Physics Directorate</b> at SLAC, Stanford as a postdoctoral researcher.", "cv.html#positions"),
 ]
 
 # The "Path" timeline in About (oldest first). logos: files in assets/logos/.
@@ -272,7 +278,8 @@ DOMAINS = [
     ("Feynman integrals",
      "Analytic and numerical evaluation of multi-loop, multi-scale Feynman integrals and their <i>ε</i>-expansion in dimensional "
      "regularization, such as conformal hexagon, double box and one-loop <i>n</i>-point integrals, sunset integrals in chiral "
-     "perturbation theory, and exchange diagrams at the cosmological collider.",
+     "perturbation theory, soft phase-space integrals for Higgs production at N<sup>4</sup>LO, and exchange diagrams at the "
+     "cosmological collider.",
      "Multi-loop · Multi-scale · Conformal integrals"),
     ("Multi-Higgs physics",
      "Extended scalar sectors such as the 2HDM, the N2HDM and Higgs triplets, confronted with the di-photon excesses near 95 and "
@@ -297,7 +304,7 @@ DOMAINS = [
 # domain card on the Research page opens its own papers on the Publications page. Keys, in the order of DOMAINS:
 DOMAIN_KEYS = ["math", "fi", "higgs", "tools", "eft", "exotic"]
 PAPER_DOMAINS = {
-    "2611.20356": "fi math", "2512.19803": "fi math tools", "2605.30216": "tools math", "2512.07727": "fi math", "2510.08682": "eft exotic",
+    "2612.02566": "fi math", "2611.20356": "fi math", "2512.19803": "fi math tools", "2605.30216": "tools math", "2512.07727": "fi math", "2510.08682": "eft exotic",
     "3081108": "fi math eft", "2412.00523": "higgs", "2404.14492": "higgs", "2411.18618": "higgs", "2402.00101": "higgs",
     "2308.07953": "higgs", "2407.06267": "higgs", "2309.00409": "fi math tools", "2307.06800": "exotic eft tools",
     "2306.15722": "higgs", "2303.11351": "higgs", "2212.11839": "fi math tools", "2211.01285": "tools fi math",
@@ -3005,13 +3012,21 @@ MOTION_BUTTON = ('<button class="motion-toggle" type="button" aria-pressed="fals
 
 
 def stats_tag():
-    """GoatCounter's counting script (no cookies, no personal data), loaded on the live site only."""
+    """GoatCounter's counting script (no cookies, no personal data), loaded on the live site only. GoatCounter counts a
+    visit for each page a visitor opens, so one visitor reading seven pages made seven visits (as from Cyprus in November
+    2026): the script is loaded once for each visitor in 8 hours, on the first page, and never for automated browsers."""
     code = PROFILE.get("goatcounter")
     if not code:
         return ""
     host = PROFILE["url"].split("//")[1].strip("/")
     return ("<script>(function () {                      // visit statistics, on the live site only\n"
             f"  if (location.hostname !== '{host}') return;\n"
+            "  if (navigator.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|prerender/i.test(navigator.userAgent)) return;\n"
+            "  try {                                    // one visit for each visitor in 8 hours, whichever pages they open\n"
+            "    var last = +localStorage.getItem('sb-visit') || 0, now = Date.now();\n"
+            "    if (now - last < 8 * 3600 * 1000) return;\n"
+            "    localStorage.setItem('sb-visit', String(now));\n"
+            "  } catch (e) {}\n"
             "  var s = document.createElement('script');\n"
             "  s.async = true; s.src = 'https://gc.zgo.at/count.js';\n"
             f"  s.setAttribute('data-goatcounter', 'https://{code}.goatcounter.com/count');\n"

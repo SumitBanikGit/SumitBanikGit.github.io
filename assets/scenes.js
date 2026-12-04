@@ -2919,7 +2919,42 @@
     }
   });
 
-  var TOUR = [CONIC, COSMO, SPECV, TRIF, BNV, MBINTRO, CONTOUR, TRIPLET, CONFORMAL, BARRZEE, FEYNGKZ, DIHIGGS, MASSCONF, TTBAR, TT95,
+  /* Soft corrections to Higgs production at N4LO, as in the paper: the interference of one-loop amplitudes for a
+     Higgs boson with two partons, drawn as a cut diagram. Two gluons fuse (in the heavy-top effective theory) into
+     the Higgs boson and two soft gluons, with one loop on each side of the cut. Then how the master integrals are
+     computed (its abstract): an eikonal variant of the auxiliary mass flow with PSLQ, checked with Mellin-Barnes. */
+  var SN_D = { n: { a1: [0.06, 0.08], a2: [0.06, 0.8], L: [0.5, 0.44, 'blob'], R: [1.4, 0.44, 'blob'], b1: [1.84, 0.08], b2: [1.84, 0.8] },
+               e: [{ a: 'a1', b: 'L', t: 'g', lab: 'g', lt: 0.25, lo: [-2, -11] }, { a: 'a2', b: 'L', t: 'g', lab: 'g', lt: 0.25, lo: [-2, 16] },
+                   { a: 'L', b: 'R', t: 's', lab: 'H', lt: 0.62, lo: [0, -8] },
+                   { a: 'L', b: 'R', t: 'g', bend: -0.5 }, { a: 'L', b: 'R', t: 'g', bend: 0.5 },
+                   { a: 'R', b: 'b1', t: 'g' }, { a: 'R', b: 'b2', t: 'g' }],
+               stagger: 0.3, edgeDur: 0.5, pad: 20 };
+  var SOFTN4LO = diagramVignette({
+    key: 'softn4lo', paper: '2612.02566', dur: 11, cap: 'Soft corrections to Higgs production at N⁴LO', ref: 'arXiv:2612.02566 [hep-ph]', D: SN_D,
+    extra: function (v, t) {
+      var ctx = v.ctx, R = v.reduce, F = v.F, k0 = R ? 1 : ease(t / 0.6);
+      ctx.save(); ctx.globalAlpha *= k0;               // the cut, through the Higgs boson and the two soft gluons
+      caps(ctx, 'ONE LOOP ON EACH SIDE OF THE CUT', v.x + 4, v.y + 12, ink('crimson', 0.85), 8);
+      var xc = F.x + 0.95 * F.s, y0 = F.y + 0.01 * F.s, y1 = F.y + 0.86 * F.s;   // (clear of the two lines under it)
+      ctx.save(); ctx.setLineDash([2.5, 3.5]); line(ctx, xc, y0, xc, y0 + (y1 - y0) * k0, ink('brassD', 0.9), 1.3); ctx.restore();
+      ctx.restore();
+      var k1 = R ? 1 : ease((t - 3) / 0.6), k2 = R ? 1 : ease((t - 5.6) / 0.7);
+      if (k1 <= 0) return;                             // then what the paper computes and how (its abstract), under the diagram
+      var l1 = '\\rm{threshold\\,soft\\,function\\,at}\\,\\rm{N}^4\\rm{LO},\\,\\rm{inclusive\\,and\\,differential}';
+      var l2 = '\\rm{eikonal\\,auxiliary\\,mass\\,flow\\,with\\,PSLQ,\\,checked\\,with\\,Mellin-Barnes}', S = 11.5, room = v.w - 8;
+      var wide = Math.max(mathBox(ctx, l1, S).w, mathBox(ctx, l2, S).w);
+      if (wide > room) S *= room / wide;               // (smaller on a phone)
+      ctx.save(); ctx.globalAlpha *= k1;
+      drawMath(ctx, l1, v.x + 4, v.y + v.h - 9 - 1.6 * S, S, ink('slate', 0.95), 'left');
+      ctx.restore();
+      if (k2 <= 0) return;
+      ctx.save(); ctx.globalAlpha *= k2;
+      drawMath(ctx, l2, v.x + 4, v.y + v.h - 9, S, ink('crimson', 0.95), 'left');
+      ctx.restore();
+    }
+  });
+
+  var TOUR = [CONIC, SOFTN4LO, COSMO, SPECV, TRIF, BNV, MBINTRO, CONTOUR, TRIPLET, CONFORMAL, BARRZEE, FEYNGKZ, DIHIGGS, MASSCONF, TTBAR, TT95,
               HYPERPREC, HDM152, POLYGAMMA, RUNNING, POLYLOG, SUNSET, EVIDENCE, BRACKETS, TOPDELTA, QUADRATIC, ANATOMY, NPOINT, PTSPEC, REVIEW, THESIS];
 
   function tourStart(e) {                           // research.html#tour-<arXiv id> opens the tour at that paper
