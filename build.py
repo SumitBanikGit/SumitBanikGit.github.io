@@ -777,6 +777,9 @@ provide recent recently related respectively result results same several show sh
 there these they this those three through thus under used using various very well were what when where which while with within work
 would will our can article""".split())
 _RELATED = {}
+_NOT_RELATED = {                                 # pairs of papers (by arXiv number) whose words match but whose subjects do not,
+    frozenset(("2612.02566", "2402.00101")),     # never shown as related: the N4LO soft corrections paper and the Higgs triplet
+}                                                # paper share only "Higgs production" (the user's call, 3 December 2026)
 
 
 def _paper_vectors():
@@ -863,7 +866,8 @@ def render_paper_map():
 
 def _related(p):
     """The papers closest to this one, at most three: by the words of their titles and abstracts (each word weighted
-    by how rare it is among the papers, the title counting twice), then the research domains and co-authors they share."""
+    by how rare it is among the papers, the title counting twice), then the research domains and co-authors they share.
+    The pairs in _NOT_RELATED are never matched."""
     if not _RELATED:
         vec = _paper_vectors()
         def coauthors(q):
@@ -872,7 +876,7 @@ def _related(p):
             k, scored = _pub_id(q), []
             for r in PUBS:
                 k2 = _pub_id(r)
-                if k2 == k:
+                if k2 == k or frozenset((q.get("arxiv"), r.get("arxiv"))) in _NOT_RELATED:
                     continue
                 cos = sum(x * vec[k2].get(w, 0) for w, x in vec[k].items())
                 if cos < .08:                        # a shared domain alone does not make two papers related
