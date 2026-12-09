@@ -42,6 +42,17 @@ PROFILE = {
 #        | pheno (BSM & collider) | soft (software). A paper may carry several, space separated.
 # --------------------------------------------------------------------------
 PUBS = [
+    dict(kind="preprint", year=2026, topic="fi soft",
+         title="MBAnalytica: Analytic evaluation of Mellin-Barnes integrals",
+         authors="T. Ahmed, S. Banik, S. M. Hasan, A. Rapakoulias",
+         ref="Preprint (2026)",
+         arxiv="2612.10555", inspire="3239319",
+         code="https://github.com/MBAnalytica/MBAnalytica"),
+    dict(kind="preprint", year=2026, topic="fi pheno",
+         title="The trispectrum at the cosmological collider: Analytic shapes and Planck bounds",
+         authors="T. Ahmed, S. Banik, S. M. Hasan",
+         ref="Preprint (2026)",
+         arxiv="2612.10554", inspire="3239320"),
     dict(kind="preprint", year=2026, topic="fi pheno",
          title="A recipe for computing soft corrections to Higgs production at N<sup>4</sup>LO in QCD",
          authors="S. Banik, X. Guan, B. Mistlberger, M. S. Ruf, A. Suresh",
@@ -221,6 +232,10 @@ PUBS = [
 # written exactly as on arXiv, and the wording has no colons, semicolons or dashes.
 # Each item links to where the site says more about it.
 NEWS = [
+    ("2026", "MBAnalytica: Analytic Evaluation of Mellin-Barnes Integrals, a new preprint on arXiv with its <i>Mathematica</i> package.",
+     "publications.html#arxiv-2612.10555"),
+    ("2026", "The Trispectrum at the Cosmological Collider: Analytic Shapes and Planck Bounds, a new preprint on arXiv.",
+     "publications.html#arxiv-2612.10554"),
     ("2026", "A recipe for computing soft corrections to Higgs production at N<sup>4</sup>LO in QCD, a new preprint on arXiv.",
      "publications.html#arxiv-2612.02566"),
     ("2026", "Triple Exchange at the Cosmological Collider in Closed Form, a new preprint on arXiv.",
@@ -228,9 +243,6 @@ NEWS = [
     ("2026", "Invited virtual talk at <b>CERN</b>, FCC Precision Calculations Working Group.", "talk:FCC Precision Calculations"),
     ("2026", "Multiple Mellin-Barnes integrals with polygamma functions, the paper of <b>MBConicHulls</b> 1.3, "
              "published in <i>Physical Review D</i>.", "publications.html#arxiv-2512.19803"),
-    ("2026", "<b>HyperPrecision</b> published in <i>Computer Physics Communications</i>.", "software.html#hyperprecision"),
-    ("2026", "Two-loop anomalous dimensions for baryon-number-violating operators in SMEFT published in <i>JHEP</i>.",
-     "publications.html#arxiv-2510.08682"),
 ]
 
 # The "Path" timeline in About (oldest first). logos: files in assets/logos/.
@@ -273,20 +285,22 @@ TICKER = ["Feynman integrals", "Hypergeometric functions", "Special functions", 
 DOMAINS = [
     ("Mathematical physics",
      "Multiple Mellin-Barnes integrals, GKZ hypergeometric systems and multivariate hypergeometric functions, with series "
-     "representations from conic hulls and triangulations, analytic continuation, high-precision evaluation and the method of brackets.",
+     "representations from conic hulls and triangulations, <i>ε</i>-expansions in multiple polylogarithms, analytic continuation, "
+     "high-precision evaluation and the method of brackets.",
      "Mellin-Barnes integrals · GKZ systems · Hypergeometric functions"),
     ("Feynman integrals",
      "Analytic and numerical evaluation of multi-loop, multi-scale Feynman integrals and their <i>ε</i>-expansion in dimensional "
      "regularization, such as conformal hexagon, double box and one-loop <i>n</i>-point integrals, sunset integrals in chiral "
-     "perturbation theory, soft phase-space integrals for Higgs production at N<sup>4</sup>LO, and exchange diagrams at the "
-     "cosmological collider.",
+     "perturbation theory, soft phase-space integrals for Higgs production at N<sup>4</sup>LO, and the bispectrum and "
+     "trispectrum at the cosmological collider.",
      "Multi-loop · Multi-scale · Conformal integrals"),
     ("Multi-Higgs physics",
      "Extended scalar sectors such as the 2HDM, the N2HDM and Higgs triplets, confronted with the di-photon excesses near 95 and "
      "152 GeV at the LHC, differential top-quark distributions, the W mass and electric dipole moments.",
      "2HDM · Higgs triplets · LHC excesses"),
     ("Computational tools",
-     "Open-source <i>Mathematica</i> packages for multiple Mellin-Barnes integrals (<a href=\"software.html#mbconichulls\">MBConicHulls</a>), "
+     "Open-source <i>Mathematica</i> packages for multiple Mellin-Barnes integrals, as series (<a href=\"software.html#mbconichulls\">MBConicHulls</a>) "
+     "and in multiple polylogarithms (<a href=\"software.html#mbanalytica\">MBAnalytica</a>), "
      "Feynman integrals via GKZ systems (<a href=\"software.html#feyngkz\">FeynGKZ</a>) and multivariate hypergeometric functions "
      "(<a href=\"software.html#hyperprecision\">HyperPrecision</a>).",
      "Mathematica · Computer algebra · High precision"),
@@ -304,7 +318,7 @@ DOMAINS = [
 # domain card on the Research page opens its own papers on the Publications page. Keys, in the order of DOMAINS:
 DOMAIN_KEYS = ["math", "fi", "higgs", "tools", "eft", "exotic"]
 PAPER_DOMAINS = {
-    "2612.02566": "fi math", "2611.20356": "fi math", "2512.19803": "fi math tools", "2605.30216": "tools math", "2512.07727": "fi math", "2510.08682": "eft exotic",
+    "2612.10555": "tools math fi", "2612.10554": "fi math", "2612.02566": "fi math", "2611.20356": "fi math", "2512.19803": "fi math tools", "2605.30216": "tools math", "2512.07727": "fi math", "2510.08682": "eft exotic",
     "3081108": "fi math eft", "2412.00523": "higgs", "2404.14492": "higgs", "2411.18618": "higgs", "2402.00101": "higgs",
     "2308.07953": "higgs", "2407.06267": "higgs", "2309.00409": "fi math tools", "2307.06800": "exotic eft tools",
     "2306.15722": "higgs", "2303.11351": "higgs", "2212.11839": "fi math tools", "2211.01285": "tools fi math",
@@ -468,6 +482,10 @@ SOFTWARE = [
     ("HyperPrecision",
      "High-precision numerical evaluation of multivariate hypergeometric functions, including outside their region of convergence.",
      "https://github.com/HyperPrecision/HyperPrecision", "2605.30216"),
+    ("MBAnalytica",
+     "Analytic evaluation of Mellin-Barnes integrals as Laurent expansions in <i>ε</i> in terms of multiple polylogarithms, "
+     "by three complementary methods.",
+     "https://github.com/MBAnalytica/MBAnalytica", "2612.10555"),
 ]
 
 
@@ -501,6 +519,22 @@ PACKAGES = [
          needs=[("FiniteFlow", "https://github.com/peraro/finiteflow", ""),
                 ("DESolver from AMFlow", "https://gitlab.com/multiloop-pku/amflow", "included, with DESolver_patch.m")],
          extras=None, files=["HyperPrecision.wl", "DESolver.m", "DESolver_patch.m", "Examples.nb"], load="<< HyperPrecision`"),
+    dict(name="MBAnalytica", slug="mbanalytica", repo="https://github.com/MBAnalytica/MBAnalytica",
+         tagline="Mellin-Barnes integrals in multiple polylogarithms", what=SOFTWARE[3][1], paper="2612.10555",
+         releases=[("v1.0.0", "Dec 2026", "The first release, with the paper", "2612.10555", "first release")],
+         needs=[("Mathematica 14", "https://www.wolfram.com/mathematica/", "or later"),
+                ("HarmonicSums", "https://risc.jku.at/sw/harmonicsums/", ""), ("Sigma", "https://risc.jku.at/sw/sigma/", ""),
+                ("EvaluateMultiSums", "https://risc.jku.at/sw/evaluatemultisums/", "the three from RISC, for the method SymbolicSum"),
+                ("GiNaC", "https://www.ginac.de/", ""),
+                ("FLINT", "https://flintlib.org/", "both installed by <code>make deps</code>, for ExpandInt and Subtraction"),
+                ("HyperFLINT of SubTropica", "https://github.com/SubTropica/SubTropica", "included, extended for MBAnalytica")],
+         extras=("Downloaded when it is installed", [("MB.m, MBresolve.m and barnesroutines.m", "https://gitlab.com/feynmanintegrals/MB"),
+                 ("MBConicHulls", "software.html#mbconichulls"), ("PolyLogTools", "https://gitlab.com/pltteam/plt"),
+                 ("HPL", "https://www.physik.uzh.ch/data/HPL/"), ("HypExp", "https://www.physik.uzh.ch/data/HypExp/")]),
+         files=["MBAnalytica.wl", "src/", "dep/", "tests/", "Examples.nb", "Makefile"], load="<< MBAnalytica.wl",
+         setup=["cd MBAnalytica", "make deps", "make install RISC=/path/to/RISC"],
+         note="<code>make deps</code> installs the libraries it needs, and <code>RISC</code> is the full path of a folder with "
+              "HarmonicSums, Sigma and EvaluateMultiSums. Then, in <i>Mathematica</i>, load the package with the last line."),
 ]
 LIBRARY = dict(name="SLQ-RG", slug="slq-rg", repo="https://github.com/SumitBanikGit/SLQ-RG",
                tagline="Renormalization group equations with scalar leptoquarks", paper="2307.06800", when="Jul 2023",
@@ -780,6 +814,9 @@ _RELATED = {}
 _NOT_RELATED = {                                 # pairs of papers (by arXiv number) whose words match but whose subjects do not,
     frozenset(("2612.02566", "2402.00101")),     # never shown as related: the N4LO soft corrections paper and the Higgs triplet
 }                                                # paper share only "Higgs production" (the user's call, 3 December 2026)
+_ALSO_RELATED = {                                # pairs always shown as related, ahead of the others: the N4LO soft corrections
+    frozenset(("2612.02566", "2612.10555")),     # paper and MBAnalytica, which evaluates a seven-fold Mellin-Barnes integral of
+}                                                # Higgs production at N4LO (the user's call, 8 December 2026)
 
 
 def _paper_vectors():
@@ -867,16 +904,19 @@ def render_paper_map():
 def _related(p):
     """The papers closest to this one, at most three: by the words of their titles and abstracts (each word weighted
     by how rare it is among the papers, the title counting twice), then the research domains and co-authors they share.
-    The pairs in _NOT_RELATED are never matched."""
+    The pairs in _NOT_RELATED are never matched, and those in _ALSO_RELATED always are, first."""
     if not _RELATED:
         vec = _paper_vectors()
         def coauthors(q):
             return {a.strip() for a in _plain(q["authors"]).split(",")} - {"S. Banik"}
         for q in PUBS:
-            k, scored = _pub_id(q), []
+            k, scored, forced = _pub_id(q), [], []
             for r in PUBS:
-                k2 = _pub_id(r)
-                if k2 == k or frozenset((q.get("arxiv"), r.get("arxiv"))) in _NOT_RELATED:
+                k2, pair = _pub_id(r), frozenset((q.get("arxiv"), r.get("arxiv")))
+                if k2 == k or pair in _NOT_RELATED:
+                    continue
+                if pair in _ALSO_RELATED:
+                    forced.append(r)
                     continue
                 cos = sum(x * vec[k2].get(w, 0) for w, x in vec[k].items())
                 if cos < .08:                        # a shared domain alone does not make two papers related
@@ -884,7 +924,7 @@ def _related(p):
                 score = cos + .08 * len(set(_domains_of(q)) & set(_domains_of(r))) + .04 * min(3, len(coauthors(q) & coauthors(r)))
                 scored.append((score, r["year"], r))
             scored.sort(key=lambda x: (-x[0], -x[1]))
-            _RELATED[k] = [r for _s, _y, r in scored[:3]]
+            _RELATED[k] = (forced + [r for _s, _y, r in scored])[:3]
     return _RELATED.get(_pub_id(p), [])
 
 
@@ -1187,6 +1227,10 @@ SOFTWARE_ICONS = {
                          for k, (x, y) in enumerate([(14, 4), (34, 4), (44, 15), (34, 26), (14, 26), (4, 15)]))
                + '<circle cx="24" cy="15" r="1.8" style="--k:0"/>',
     "HyperPrecision": _p("M24 3A12 12 0 1 1 23.9 3Z") + _p("M24 8A7 7 0 1 1 23.9 8Z", "thin focus") + _p("M4 15H12M36 15H44", "thin") + _dots([(24, 15)], 2),
+    # the Mellin-Barnes contour closed to the left around the poles it picks up, and the function that comes out,
+    # the contour running upwards and the function along on hover
+    "MBAnalytica": _pf("M16 28V2", 26) + _p("M16 2A13 13 0 0 0 16 28", "thin") + _dots([(11, 15), (6, 15)], 1.5)
+                   + _pf("M23 26C32 26 39 22 44 4", 33.2, "thin") + _dots([(23, 26)], 1.4),
 }
 COURSE_ICONS = [
     ("Proseminar", _p("M7 3H41V20H7Z") + _p("M24 20V27M16 27H32M11 15Q17 6 23 11T37 7", "thin")),
@@ -2589,13 +2633,16 @@ def _pkg_cite(papers):
             '<span class="sr-only" role="status" aria-live="polite"></span></div>')
 
 
-def _pkg_facts(heads, files, repo, load, cite=""):
+def _pkg_facts(heads, files, repo, load, cite="", setup=(), note=""):
+    """What a package needs, its files, and how to get it: the clone, any commands that install it (setup), and the
+    line that loads it in Mathematica, with a note under them (by default, which line loads it)."""
     import html as _html
-    clone = f"git clone {repo}.git"
-    code = clone + (f"\n{load}" if load else "")
+    code = "\n".join([f"git clone {repo}.git", *setup] + ([load] if load else []))
+    if load and not note:
+        note = "then, in <i>Mathematica</i>, load the package with the second line."
     get = (f'<div class="pkg-fact pkg-get"><div class="kicker">Get it</div><div class="pkg-codebox"><pre class="pkg-code"><code>{_html.escape(code)}</code></pre>'
            + _code_copy(code) + '</div>'
-           + ('<p class="pkg-note">then, in <i>Mathematica</i>, load the package with the second line.</p>' if load else "")
+           + (f'<p class="pkg-note">{note}</p>' if note else "")
            + '</div>')
     blocks = "".join(f'<div class="pkg-fact"><div class="kicker">{h}</div><ul>{body}</ul></div>' for h, body in heads)
     files_html = "".join(f"<li><code>{f}</code></li>" for f in files)
@@ -2645,12 +2692,13 @@ def render_packages():
             _pkg_links(pk["name"], pk["repo"], pk["paper"]) + render_releases(pk["releases"])
             + _pkg_facts(heads, pk["files"], pk["repo"], pk["load"],
                          _pkg_cite([(r[3], r[0] if len(pk["releases"]) > 1 else "") for r in pk["releases"] if not r[3].startswith("http")])
-                         + _pkg_mentions(pk["name"], {r[3] for r in pk["releases"]})),
+                         + _pkg_mentions(pk["name"], {r[3] for r in pk["releases"]}),
+                         pk.get("setup", ()), pk.get("note", "")),
             "Show details"))
     n_rel = sum(len(pk["releases"]) for pk in PACKAGES)
     return ('<section class="chapter" id="packages">\n<h2 class="chapter-title">Packages</h2>\n'
-            f'<p class="prose">{NUMBER_WORDS[len(PACKAGES)].capitalize()} open-source <i>Mathematica</i> packages for Feynman integrals and hypergeometric '
-            f'functions, developed with my collaborators, with {NUMBER_WORDS[n_rel]} releases so far. All are free to use under the GNU '
+            f'<p class="prose">{NUMBER_WORDS[len(PACKAGES)].capitalize()} open-source <i>Mathematica</i> packages for Mellin-Barnes integrals, Feynman integrals '
+            f'and hypergeometric functions, developed with my collaborators, with {NUMBER_WORDS[n_rel]} releases so far. All are free to use under the GNU '
             'General Public License, version 3.</p>\n' + "\n".join(out) + "\n" + RELEASES_JS + COPY_CODE_JS + PKG_OPEN_JS + "\n</section>")
 
 

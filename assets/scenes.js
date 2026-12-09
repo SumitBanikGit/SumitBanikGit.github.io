@@ -2919,6 +2919,160 @@
     }
   });
 
+  /* The trispectrum of quasi-single-field inflation, its contact diagram: four inflaton lines from the late-time
+     boundary (tau = 0) each turn into the massive field sigma at a quadratic mixing (a cross), and the four sigma lines
+     meet at its quartic self-interaction lambda. The paper gives the contact and exchange trispectra, exact in the
+     momenta, as multiple polylogarithms at the conformally coupled mass, and from the Planck data bounds |lambda| < 0.13
+     at 95% CL for m = rho = H, about sixteen times tighter than the current bound (its abstract). */
+  var TS_D = { n: { k1: [0.2, 0.1, 1], k2: [0.7, 0.1, 1], k3: [1.2, 0.1, 1], k4: [1.7, 0.1, 1],
+                    m1: [0.575, 0.44], m2: [0.825, 0.44], m3: [1.075, 0.44], m4: [1.325, 0.44], v: [0.95, 0.78, 1] },
+               e: [{ a: 'k1', b: 'm1', t: 'p', lab: 'φ', lo: [-11, -2] }, { a: 'k2', b: 'm2', t: 'p' }, { a: 'k3', b: 'm3', t: 'p' },
+                   { a: 'k4', b: 'm4', t: 'p' }, { a: 'm1', b: 'v', t: 's', lab: 'σ', lo: [-11, 7] }, { a: 'm2', b: 'v', t: 's' },
+                   { a: 'm3', b: 'v', t: 's' }, { a: 'm4', b: 'v', t: 's' }],
+               stagger: 0.26, edgeDur: 0.5, pad: 20 };
+  var TRISPEC = diagramVignette({
+    key: 'trispectrum', paper: '2612.10554', dur: 11.5, cap: 'The trispectrum at the cosmological collider', ref: 'arXiv:2612.10554 [hep-ph]', D: TS_D,
+    extra: function (v, t) {
+      var ctx = v.ctx, R = v.reduce, F = v.F, n = TS_D.n, k0 = R ? 1 : ease(t / 0.6);
+      function P(id) { return [F.x + n[id][0] * F.s, F.y + n[id][1] * F.s]; }
+      var y0 = F.y + n.k1[1] * F.s, xa = F.x + 0.04 * F.s, xb = F.x + 1.86 * F.s;   // (through the four end points)
+      ctx.save(); ctx.globalAlpha *= k0;               // the late-time boundary, where the four momenta are measured
+      caps(ctx, 'THE CONTACT TRISPECTRUM', v.x + 4, v.y + 12, ink('crimson', 0.85), 8);
+      line(ctx, xa, y0, xa + (xb - xa) * k0, y0, ink('slate', 0.75), 1.2);
+      drawMath(ctx, 'τ=0', xb, y0 + 15, 11, ink('slate', 0.9), 'right');
+      ['k1', 'k2', 'k3', 'k4'].forEach(function (id, i) { drawMath(ctx, 'k_' + (i + 1), P(id)[0], y0 - 7, 12, ink('green', 0.95), 'center'); });
+      ctx.restore();
+      ['m1', 'm2', 'm3', 'm4'].forEach(function (id, i) {    // the mixing of the inflaton into sigma, as each line reaches it
+        var kx = R ? 1 : ease((t - 0.35 - i * TS_D.stagger - TS_D.edgeDur) / 0.3), p = P(id), d = 3.4;
+        if (kx <= 0) return;
+        ctx.save(); ctx.globalAlpha *= kx;
+        line(ctx, p[0] - d, p[1] - d, p[0] + d, p[1] + d, ink('brassD', 1), 1.5);
+        line(ctx, p[0] - d, p[1] + d, p[0] + d, p[1] - d, ink('brassD', 1), 1.5);
+        ctx.restore();
+      });
+      var kl = R ? 1 : ease((t - 0.35 - 7 * TS_D.stagger - TS_D.edgeDur) / 0.4), q = P('v');
+      if (kl > 0) {                                    // the quartic coupling, once the four sigma lines meet
+        ctx.save(); ctx.globalAlpha *= kl;
+        drawMath(ctx, 'λ', q[0] + 10, q[1] + 6, 12.5, ink('crimson', 0.95), 'left');   // (beside the vertex, clear of the lines under it)
+        ctx.restore();
+      }
+      var k1 = R ? 1 : ease((t - 3.2) / 0.6), k2 = R ? 1 : ease((t - 5.8) / 0.7);
+      if (k1 <= 0) return;                             // then what the paper finds (its abstract), in two lines under the diagram
+      var l1 = '\\rm{contact\\,and\\,exchange\\,trispectra\\,in\\,multiple\\,polylogarithms}';
+      var l2 = '\\rm{Planck}\\,\\,|λ|<0.13\\,\\,\\rm{at}\\,95%\\,\\rm{CL,\\,about}\\,16×\\,\\rm{tighter}', S = 11.5, room = v.w - 8;
+      var wide = Math.max(mathBox(ctx, l1, S).w, mathBox(ctx, l2, S).w);
+      if (wide > room) S *= room / wide;               // (smaller on a phone)
+      ctx.save(); ctx.globalAlpha *= k1;
+      drawMath(ctx, l1, v.x + 4, v.y + v.h - 9 - 1.6 * S, S, ink('slate', 0.95), 'left');
+      ctx.restore();
+      if (k2 <= 0) return;
+      ctx.save(); ctx.globalAlpha *= k2;
+      drawMath(ctx, l2, v.x + 4, v.y + v.h - 9, S, ink('crimson', 0.95), 'left');
+      ctx.restore();
+    }
+  });
+
+  /* MBAnalytica, the package of the paper: a Mellin-Barnes integral with a small parameter epsilon is taken, by each
+     of its three methods in turn, to its Laurent expansion in epsilon in polylogarithms. ExpandInt expands in epsilon
+     and integrates the coefficients as Euler-type integrals, Subtraction subtracts the singularities on the boundary
+     of the integration region before the expansion, and SymbolicSum sums the hypergeometric series symbolically (its
+     abstract). The integral is a one-fold example of our own, the Gauss function 2F1(1, eps; 1 + eps; x) / eps, whose
+     expansion is 1/eps + Li_1(x) - eps Li_2(x) + eps^2 Li_3(x) - ... Under it, what the paper evaluates with it. */
+  var MB_METHODS = [['ExpandInt', 'EXPAND, INTEGRATE', 'pine'], ['Subtraction', 'SUBTRACT, EXPAND', 'plum'],
+                    ['SymbolicSum', 'SUM THE SERIES', 'brassD']];
+  var MB_L1 = '\\rm{Laurent\\,expansions\\,in}\\,ε\\,\\rm{in\\,multiple\\,polylogarithms}',
+      MB_L2 = '\\rm{a\\,seven-fold\\,MB\\,integral\\,at}\\,\\rm{N}^4\\rm{LO\\,and\\,the\\,double-exchange\\,bispectrum}';
+  var MBANA = {
+    key: 'mbanalytica', paper: '2612.10555', dur: 14, cap: 'Mellin-Barnes integrals in multiple polylogarithms', ref: 'arXiv:2612.10555 [hep-ph]',
+    layout: function (v) {
+      var S = Math.max(8.5, Math.min(11.5, v.w / 42)), cx = v.x + v.w / 2, S2 = 11.5, room = v.w - 8;
+      var wide = Math.max(mathBox(v.ctx, MB_L1, S2).w, mathBox(v.ctx, MB_L2, S2).w);
+      if (wide > room) S2 *= room / wide;              // the two lines under the picture, smaller on a phone
+      var top = v.y + 17, avail = v.y + v.h - 9 - 2.4 * S2 - 5 - top;   // from under the small capitals to above those lines
+      function need(words) { return S * (8.1 + (words ? 1.25 : 0)); }  // the integral, the boxes and the series, without the routes
+      var words = avail - need(true) >= 3.6 * S;       // a short stage (a phone) leaves out the words under the boxes
+      if (avail - need(words) < 3.2 * S) S = Math.max(7, avail / (need(words) / S + 3.2));
+      var spare = avail - need(words), gA = Math.min(2.7 * S, spare * 0.53), gB = Math.min(2.4 * S, spare * 0.47);
+      var gap = Math.max(8, v.w * 0.03), pw = Math.min(132, (v.w - 8 - 2 * gap) / 3), ph = Math.round(S * 1.9);
+      var lift = Math.min(2 * S, Math.max(0, spare - gA - gB) / 2);   // (the room left over, half above and half below)
+      var yF = top + lift + 1.6 * S, yP = yF + 1.3 * S + gA, yC = yP + ph + (words ? 1.25 * S : 0), yR = yC + 0.5 * S + gB + 1.6 * S;
+      function bez(x0, y0, x1, y1) {                 // from one point down to another, leaving and arriving straight down
+        var pts = [], ym = (y0 + y1) / 2;
+        for (var j = 0; j <= 24; j++) {
+          var u = j / 24, w = 1 - u, a = w * w * w, b = 3 * w * w * u, c = 3 * w * u * u, d = u * u * u;
+          pts.push([(a + b) * x0 + (c + d) * x1, a * y0 + (b + c) * ym + d * y1]);
+        }
+        return pathGeo(pts);
+      }
+      v.M = { S: S, S2: S2, words: words, cx: cx, pw: pw, ph: ph, yF: yF, yP: yP, yC: yC, yR: yR, px: [], up: [], down: [] };
+      for (var i = 0; i < 3; i++) {
+        var x = cx + (i - 1) * (pw + gap);
+        v.M.px.push(x);
+        v.M.up.push(bez(cx, yF + S * 1.4, x, yP - 3));
+        v.M.down.push(bez(x, yC + S * 0.7, cx, yR - S * 1.6));
+      }
+    },
+    frame: function (v, t) {
+      var ctx = v.ctx, R = v.reduce, M = v.M, S = M.S, cx = M.cx, T0 = 1.5, D = 1.7, room = v.w - 8;
+      function fit(src, s) { var w = mathBox(ctx, src, s).w; return w > room ? s * room / w : s; }
+      function trace(g, k, col) {                      // a route, drawn as far as k
+        if (k <= 0) return;
+        var end = g.len * k, p0 = g.pts[0];
+        ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1.1; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(p0[0], p0[1]);
+        for (var j = 1; j < g.pts.length && g.L[j] <= end; j++) ctx.lineTo(g.pts[j][0], g.pts[j][1]);
+        var e = pathAt(g, end); ctx.lineTo(e[0], e[1]); ctx.stroke(); ctx.restore();
+      }
+      var ak = R ? 1 : ease(t / 0.6);
+      var fsrc = 'I=\\int\\frac{\\rm{d}z}{2πi}\\,(−x)^z\\,\\frac{Γ(−z)\\,Γ(1+z)\\,Γ(ε+z)}{Γ(1+ε+z)}';
+      ctx.save(); ctx.globalAlpha *= ak;
+      caps(ctx, 'ONE MELLIN-BARNES INTEGRAL, THREE METHODS', v.x + 4, v.y + 12, ink('crimson', 0.85), 8);
+      drawMath(ctx, fsrc, cx, M.yF, fit(fsrc, S * 1.05), ink('green', 0.95), 'center');
+      ctx.restore();
+      var rk = R ? 1 : ease((t - 0.6) / 0.9);         // the routes from the integral to each method, and on to its series
+      for (var i = 0; i < 3; i++) { trace(M.up[i], rk, ink('green', 0.4)); trace(M.down[i], rk, ink('green', 0.4)); }
+      if (rk > 0.98) {
+        for (i = 0; i < 3; i++) arrowHead(ctx, M.px[i], M.yP - 2, Math.PI / 2, 5, ink('green', 0.55));
+        arrowHead(ctx, cx, M.yR - S * 1.6 + 1, Math.PI / 2, 5, ink('green', 0.55));
+      }
+      MB_METHODS.forEach(function (m, i) {              // each method in its box, lit while it runs and after
+        var s = R ? 2 : (t - T0 - i * D) / D, lit = R ? 1 : clamp01((s - 0.38) / 0.08), on = !R && s > 0.38 && s < 0.6 ? 1 : 0;
+        var pk = R ? 1 : ease((t - 0.4 - i * 0.15) / 0.5), x = M.px[i];
+        if (pk <= 0) return;
+        ctx.save(); ctx.globalAlpha *= pk;
+        roundRect(ctx, x - M.pw / 2, M.yP, M.pw, M.ph, M.ph / 2);
+        ctx.fillStyle = ink(m[2], 0.05 + 0.13 * lit + 0.14 * on); ctx.fill();
+        ctx.strokeStyle = ink(m[2], 0.45 + 0.5 * lit); ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.font = font(S * 0.95, SANS, 600); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = ink(m[2], 1); ctx.fillText(m[0], x, M.yP + M.ph / 2 + 0.5);
+        if (M.words) {                                 // what it does, in a few words under it
+          ctx.font = font(7, SANS, 600); tracking(ctx, 1.1);
+          var cw = ctx.measureText(m[1]).width; tracking(ctx, 0);
+          caps(ctx, m[1], x, M.yC, ink('slate', 0.85), cw > M.pw ? 7 * M.pw / cw : 7, 'center');
+        }
+        ctx.restore();
+        if (R || s <= 0 || s >= 0.93 || (s > 0.38 && s < 0.55)) return;
+        var g = s < 0.38 ? M.up[i] : M.down[i], f = s < 0.38 ? easeInOut(s / 0.38) : easeInOut((s - 0.55) / 0.38), q = pathAt(g, g.len * f);
+        ring(ctx, q[0], q[1], 5.5, ink(m[2], 0.4), 1);  // the integral on its way
+        dot(ctx, q[0], q[1], 3, ink(m[2], 1));
+      });
+      var tA = T0 + 0.93 * D;                          // the series, written out as the first method brings it
+      if (R || t > tA) {
+        var rsrc = 'I=\\frac{1}{ε}+\\rm{Li}_1(x)−ε\\,\\rm{Li}_2(x)+ε^2\\,\\rm{Li}_3(x)−\\cdots', rS = fit(rsrc, S * 1.05);
+        var nG = mathBox(ctx, rsrc, rS).prims.length;
+        drawMath(ctx, rsrc, cx, M.yR, rS, ink('green', 0.95), 'center', R ? undefined : nG * clamp01((t - tA) / 1.3));
+      }
+      var k1 = R ? 1 : ease((t - 7) / 0.6), k2 = R ? 1 : ease((t - 9.2) / 0.7);
+      if (k1 <= 0) return;                             // then what the paper evaluates with it (its abstract), under the picture
+      ctx.save(); ctx.globalAlpha *= k1;
+      drawMath(ctx, MB_L1, v.x + 4, v.y + v.h - 9 - 1.6 * M.S2, M.S2, ink('slate', 0.95), 'left');
+      ctx.restore();
+      if (k2 <= 0) return;
+      ctx.save(); ctx.globalAlpha *= k2;
+      drawMath(ctx, MB_L2, v.x + 4, v.y + v.h - 9, M.S2, ink('crimson', 0.95), 'left');
+      ctx.restore();
+    }
+  };
+
   /* Soft corrections to Higgs production at N4LO, as in the paper: the interference of one-loop amplitudes for a
      Higgs boson with two partons, drawn as a cut diagram. Two gluons fuse (in the heavy-top effective theory) into
      the Higgs boson and two soft gluons, with one loop on each side of the cut. Then how the master integrals are
@@ -2954,7 +3108,7 @@
     }
   });
 
-  var TOUR = [CONIC, SOFTN4LO, COSMO, SPECV, TRIF, BNV, MBINTRO, CONTOUR, TRIPLET, CONFORMAL, BARRZEE, FEYNGKZ, DIHIGGS, MASSCONF, TTBAR, TT95,
+  var TOUR = [CONIC, MBANA, TRISPEC, SOFTN4LO, COSMO, SPECV, TRIF, BNV, MBINTRO, CONTOUR, TRIPLET, CONFORMAL, BARRZEE, FEYNGKZ, DIHIGGS, MASSCONF, TTBAR, TT95,
               HYPERPREC, HDM152, POLYGAMMA, RUNNING, POLYLOG, SUNSET, EVIDENCE, BRACKETS, TOPDELTA, QUADRATIC, ANATOMY, NPOINT, PTSPEC, REVIEW, THESIS];
 
   function tourStart(e) {                           // research.html#tour-<arXiv id> opens the tour at that paper
