@@ -2757,9 +2757,9 @@ def pubs_jsonld():
 
 
 def toolchain_scene_data():
-    """The packages in the order of the chain in the Software header, with the line about each."""
+    """The packages in the order of the stations in the Software header, with the line about each."""
     by = {pk["name"]: pk for pk in PACKAGES}
-    return dict(pk=[dict(n=n, tag=by[n]["tagline"], slug=by[n]["slug"]) for n in ("MBConicHulls", "FeynGKZ", "HyperPrecision")])
+    return dict(pk=[dict(n=n, tag=by[n]["tagline"], slug=by[n]["slug"]) for n in ("MBAnalytica", "MBConicHulls", "FeynGKZ", "HyperPrecision")])
 
 
 def software_scene_data():

@@ -4490,48 +4490,59 @@
   };
 
   /* =====================================================================
-     Software: how the packages fit together, with HyperPrecision in the
-     middle of the chain. A Feynman integral (the one-loop bubble with two
-     masses, the worked example of FeynGKZ) becomes multiple hypergeometric
-     series in two ways. MBConicHulls takes its Mellin-Barnes representation
-     and sums the residues of the poles in each cone. FeynGKZ takes its GKZ
-     system: the Newton polytope of the Lee-Pomeransky polynomial
-     G = U + F, with the five monomials x1^2, x1x2, x1, x2^2, x2 as lattice
-     points, has normalized volume 3, and a unimodular triangulation into
-     three triangles gives three series. HyperPrecision then evaluates such
-     functions anywhere, to any precision. Here Appell F1(1;1,1;2;-2,-3),
+     Software: how the packages fit together. A Feynman integral (the
+     one-loop bubble with two masses, the worked example of FeynGKZ) is
+     taken up in three ways. Its Mellin-Barnes representation goes to
+     MBAnalytica, which evaluates it analytically, order by order in eps, in
+     multiple polylogarithms. Here the Mellin-Barnes integral of
+     2F1(1,eps;1+eps;x), the sum of eps x^n/(n+eps) over n >= 0, which is
+     1 + eps Li1(x) - eps^2 Li2(x) + eps^3 Li3(x) - ... It also goes to
+     MBConicHulls, which sums the residues of the poles in each cone into
+     multiple hypergeometric series. FeynGKZ takes its GKZ system: the
+     Newton polytope of the Lee-Pomeransky polynomial G = U + F, with the
+     five monomials x1^2, x1x2, x1, x2^2, x2 as lattice points, has
+     normalized volume 3, and a unimodular triangulation into three
+     triangles gives three series. HyperPrecision then evaluates such
+     series anywhere, to any precision. Here Appell F1(1;1,1;2;-2,-3),
      whose series converges only for |x| < 1 and |y| < 1: it follows the ray
      from the origin to (-2,-3), matching expansions along the way, and
      returns 0.28768 20724 51780 92743 92190 05993 = ln(4/3).
      ===================================================================== */
   var TC_DIGITS = '0.28768 20724 51780 92743 92190 05993';
   var TC_GKZ = { pts: [[2, 0], [1, 1], [1, 0], [0, 2], [0, 1]], tri: [[0, 1, 2], [1, 3, 4], [1, 2, 4]] };
+  var TC_EPS = ['{}_2F_1(1,ε;1+ε;x)', '=1+ε\\,\\rm{Li}_1(x)−ε^2\\,\\rm{Li}_2(x)+\\cdots'];
+  var TC_NAMES = ['MBAnalytica', 'MBConicHulls', 'FeynGKZ', 'HyperPrecision'], TC_MA = 4.6;   // TC_MA: the length of MBAnalytica's turn
   function qp(a, c, b, u) { var v = 1 - u; return [v * v * a[0] + 2 * v * u * c[0] + u * u * b[0], v * v * a[1] + 2 * v * u * c[1] + u * u * b[1]]; }
   SCENES.toolchain = {
     touchHint: 'Tap a package to open it',
-    init: function (e) { e.pk = (e.data && e.data.pk) || []; e.c0 = 0; e.beat = -2; e.hov = -1; e.hit = []; },
+    init: function (e) {
+      var by = {}; ((e.data && e.data.pk) || []).forEach(function (p) { by[p.n] = p; });
+      e.pk = TC_NAMES.map(function (n) { return by[n]; });   // one per station, by name (none for a package the page leaves out)
+      e.c0 = 0; e.beat = -2; e.hov = -1; e.hit = [];
+    },
     layout: function (e) { e.F = dFrame(e, 2.2, 6); e.S = Math.max(7.5, Math.min(11.5, e.F.s / 18)); },
-    beats: [[0.9, 5.0], [5.1, 9.2], [9.3, 14.9]],     // MBConicHulls, FeynGKZ, HyperPrecision
-    C: 16,
+    beats: [[0.9, 5.4], [5.5, 9.6], [9.7, 13.8], [13.9, 19.5]],     // MBAnalytica, MBConicHulls, FeynGKZ, HyperPrecision
+    C: 20.6,
     frame: function (e, t) {
-      var ctx = e.ctx, R = e.reduce, F = e.F, S = e.S, c = R ? 60 : (t - e.c0) % this.C;
+      // cc is the time in the cycle. MBAnalytica works first, and c counts from the end of its turn for the other three.
+      var ctx = e.ctx, R = e.reduce, F = e.F, S = e.S, cc = R ? 60 + TC_MA : (t - e.c0) % this.C, c = cc - TC_MA;
       function P(u, v) { return [F.x + u * F.s, F.y + v * F.s]; }
       function U(px) { return px / F.s; }
       var ak = R ? 1 : ease(t / 0.7);
       var beat = -1;
-      if (!R) this.beats.forEach(function (b, i) { if (c >= b[0] && c < b[1]) beat = i; });
+      if (!R) this.beats.forEach(function (b, i) { if (cc >= b[0] && cc < b[1]) beat = i; });
       if (beat !== e.beat && e.hov < 0) {               // the caption names the package at work
         e.beat = beat;
         if (beat >= 0 && e.pk[beat]) { e.caption(e.pk[beat].n); e.hint(e.pk[beat].tag); } else { e.caption(null); e.hint(null); }
       }
-      // the stations, sized to their names: MBConicHulls above, FeynGKZ below, HyperPrecision in the middle
+      // the stations, sized to their names: the two Mellin-Barnes packages above, FeynGKZ below, HyperPrecision in the middle
       ctx.font = font(S * 0.8, SANS, 600); tracking(ctx, 1.1);
-      var names = ['MBCONICHULLS', 'FEYNGKZ', 'HYPERPRECISION'], wu = names.map(function (n) { return U(ctx.measureText(n).width + S * 1.7); });
+      var names = TC_NAMES.map(function (n) { return n.toUpperCase(); }), wu = names.map(function (n) { return U(ctx.measureText(n).width + S * 1.7); });
       tracking(ctx, 0);
-      var hu = U(S * 2.15), mb = [0.8, 0.17], gk = [0.8, 0.83], hp = [1.4, 0.5];
-      var dx = Math.min(2.18, Math.max(hp[0] + wu[2] / 2 + 0.06, 2.2 - 0.02));   // the right edge of the numbers
-      var colL = hp[0] + wu[2] / 2 + 0.07, colC = (colL + 2.2) / 2;
-      var st = [mb, gk, hp];
+      var hu = U(S * 2.15), ma = [0.8, 0.1], mb = [0.8, 0.3], gk = [0.8, 0.85], hp = [1.4, 0.5];
+      var colL = hp[0] + wu[3] / 2 + 0.07, colC = (colL + 2.2) / 2;   // the column of HyperPrecision's numbers
+      var rx0 = ma[0] + wu[0] / 2 + 0.07;                // and the left edge of MBAnalytica's result
+      var st = [ma, mb, gk, hp];
       // the Feynman integral: the bubble with two masses
       var D = P(0.2, 0.5), r = 0.11 * F.s, va = P(0.09, 0.5), vb = P(0.31, 0.5);
       ctx.save(); ctx.globalAlpha *= ak;
@@ -4543,28 +4554,30 @@
       drawMath(ctx, 'p', F.x + 0.03 * F.s, D[1] - 0.5 * S, S * 0.95, ink('slate', 0.85), 'center');
       caps(ctx, 'FEYNMAN INTEGRAL', D[0], F.y + 0.98 * F.s, ink('slate', 0.8), S * 0.68, 'center');
       ctx.restore();
-      // the routes: integral to series (two ways), series to numbers
+      // the routes: integral to MBAnalytica's polylogarithms, integral to series (two ways), series to numbers
       function L(q, du) { return [F.x + (q[0] + du) * F.s, F.y + q[1] * F.s]; }
-      var out = P(0.395, 0.5), hpL = L(hp, -wu[2] / 2), hpR = L(hp, wu[2] / 2);
+      var out = P(0.395, 0.5), hpL = L(hp, -wu[3] / 2), hpR = L(hp, wu[3] / 2), maR = L(ma, wu[0] / 2);
       var routes = [
-        [out, P(0.47, mb[1]), L(mb, -wu[0] / 2)], [L(mb, wu[0] / 2), P(hp[0] - wu[2] / 2 - 0.05, mb[1] + 0.02), hpL],
-        [out, P(0.47, gk[1]), L(gk, -wu[1] / 2)], [L(gk, wu[1] / 2), P(hp[0] - wu[2] / 2 - 0.05, gk[1] - 0.02), hpL]
-      ];
+        [out, P(0.47, ma[1]), L(ma, -wu[0] / 2)],
+        [out, P(0.47, mb[1]), L(mb, -wu[1] / 2)], [L(mb, wu[1] / 2), P(hp[0] - wu[3] / 2 - 0.05, mb[1] + 0.02), hpL],
+        [out, P(0.47, gk[1]), L(gk, -wu[2] / 2)], [L(gk, wu[2] / 2), P(hp[0] - wu[3] / 2 - 0.05, gk[1] - 0.02), hpL]
+      ], own = [[0], [1, 3], [1, 3], [2, 3], [2, 3]];   // the packages whose turn lights each route
       function curve(q, a, w) {
         ctx.strokeStyle = ink('brass', a); ctx.lineWidth = w; ctx.beginPath();
         for (var i = 0; i <= 28; i++) { var p = qp(q[0], q[1], q[2], i / 28); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }
         ctx.stroke();
       }
-      routes.forEach(function (q, i) { curve(q, 0.4 * ak * (beat < 0 || beat === 2 || (i < 2) === (beat === 0) ? 1 : 0.55), 1.1); });
+      routes.forEach(function (q, i) { curve(q, 0.4 * ak * (beat < 0 || own[i].indexOf(beat) >= 0 ? 1 : 0.55), 1.1); });
       ctx.save(); ctx.globalAlpha *= ak; ctx.setLineDash([2, 3]);
-      line(ctx, hpR[0] + 3, hpR[1], F.x + (colL - 0.015) * F.s, hpR[1], ink('brass', 0.5), 1); ctx.restore();
-      ctx.save(); ctx.globalAlpha *= ak;                 // what each route carries
-      caps(ctx, 'MELLIN-BARNES', F.x + mb[0] * F.s, F.y + mb[1] * F.s - hu * F.s / 2 - 0.5 * S, ink('slate', 0.75), S * 0.64, 'center');
+      line(ctx, hpR[0] + 3, hpR[1], F.x + (colL - 0.015) * F.s, hpR[1], ink('brass', 0.5), 1);
+      line(ctx, maR[0] + 3, maR[1], F.x + (rx0 - 0.015) * F.s, maR[1], ink('brass', 0.5), 1); ctx.restore();
+      ctx.save(); ctx.globalAlpha *= ak;                 // what each route carries, the Mellin-Barnes label between its two packages
+      caps(ctx, 'MELLIN-BARNES', F.x + ma[0] * F.s, F.y + (ma[1] + mb[1]) / 2 * F.s + 0.23 * S, ink('slate', 0.75), S * 0.64, 'center');
       caps(ctx, 'GKZ SYSTEM', F.x + gk[0] * F.s, F.y + gk[1] * F.s + hu * F.s / 2 + 1.1 * S, ink('slate', 0.75), S * 0.64, 'center');
       ctx.restore();
-      // a token carries the integral (∫) to a package, and its series (Σ) on to HyperPrecision
-      function token(q, u0, u1, glyph) {
-        var k = clamp01((c - u0) / (u1 - u0)); if (R || k <= 0 || k >= 1) return;
+      // a token carries the integral (∫) to a package, and its series (Σ) on to HyperPrecision, timed on the clock tc
+      function token(q, u0, u1, glyph, tc) {
+        var k = clamp01((tc - u0) / (u1 - u0)); if (R || k <= 0 || k >= 1) return;
         var u = easeInOut(k), a0 = Math.max(0, u - 0.22);
         ctx.strokeStyle = ink('brassD', 0.8); ctx.lineWidth = 1.8; ctx.beginPath();
         for (var i = 0; i <= 14; i++) { var p = qp(q[0], q[1], q[2], a0 + (u - a0) * i / 14); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }
@@ -4576,11 +4589,26 @@
         ctx.font = font(S * (glyph === '∫' ? 1.15 : 0.95), SERIF, 400, glyph === '∫'); ctx.fillStyle = ink('brassD', 1);
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(glyph, hd[0], hd[1] + 0.5); ctx.textBaseline = 'alphabetic';
       }
-      token(routes[0], 0.9, 1.8, '∫'); token(routes[1], 4.0, 5.0, 'Σ');
-      token(routes[2], 5.1, 6.0, '∫'); token(routes[3], 8.2, 9.2, 'Σ');
-      // the work of each package, drawn in the space between the routes while it runs
+      token(routes[0], 0.9, 1.8, '∫', cc);
+      token(routes[1], 0.9, 1.8, '∫', c); token(routes[2], 4.0, 5.0, 'Σ', c);
+      token(routes[3], 5.1, 6.0, '∫', c); token(routes[4], 8.2, 9.2, 'Σ', c);
+      // MBAnalytica: the Mellin-Barnes integral of a 2F1, written out order by order in ε to its right
+      var ka = R ? 1 : clamp01((cc - 1.9) / 0.4) * (1 - clamp01((cc - 5.0) / 0.4));
+      if (ka > 0) {
+        var room = (2.18 - rx0) * F.s, sA = S, w2 = mathBox(ctx, TC_EPS[1], sA).w;
+        if (w2 > room) { sA = S * room / w2; w2 = mathBox(ctx, TC_EPS[1], sA).w; }
+        var ax = F.x + rx0 * F.s + w2 / 2, ay = F.y + ma[1] * F.s + 0.45 * sA, nE = mathBox(ctx, TC_EPS[1], sA).prims.length;
+        ctx.save(); ctx.globalAlpha *= ka;
+        drawMath(ctx, TC_EPS[0], ax, ay - 1.55 * sA, sA * 0.9, ink('slate', 0.95), 'center');
+        drawMath(ctx, TC_EPS[1], ax, ay, sA, ink('brassD', 1), 'center', R ? undefined : nE * clamp01((cc - 2.1) / 1.6));
+        var ek2 = R ? 1 : ease((cc - 3.6) / 0.5);
+        if (ek2 > 0) { ctx.globalAlpha *= ek2; caps(ctx, 'ANALYTIC, ORDER BY ORDER', ax, ay + 1.45 * sA, ink('slate', 0.75), S * 0.6, 'center'); }
+        ctx.restore();
+      }
+      // the work of the other packages, drawn in the space between the routes while it runs
       var ik = function (a, b) { return R ? 0 : clamp01((c - a) / 0.4) * clamp01((b - c) / 0.4); };
-      var box = { x: F.x + (mb[0] - 0.24) * F.s, y: F.y + 0.33 * F.s, w: 0.48 * F.s, h: 0.34 * F.s };
+      var box = { x: F.x + (mb[0] - 0.24) * F.s, y: F.y + (mb[1] + hu / 2 + 0.042) * F.s, w: 0.48 * F.s };
+      box.h = F.y + (gk[1] - hu / 2 - 0.1) * F.s - box.y;
       var k1 = ik(1.8, 4.2);                             // MBConicHulls: the residues of the poles in a cone, summed into a series
       if (k1 > 0) {
         ctx.save(); ctx.globalAlpha *= k1;
@@ -4618,10 +4646,10 @@
         caps(ctx, 'THREE TRIANGLES, THREE SERIES', box.x + box.w / 2, box.y + box.h + 1.25 * S, ink('slate', 0.85), S * 0.6, 'center');
         ctx.restore();
       }
-      // HyperPrecision: the plane of F1, where its series converges, and the ray out to (-2,-3)
+      // HyperPrecision: the plane of F1 under it, where its series converges, and the ray out to (-2,-3)
       var k3 = R ? 1 : clamp01((c - 9.3) / 0.4) * (1 - clamp01((c - 15.2) / 0.6));
       if (k3 > 0) {
-        var pw = Math.min(0.42 * F.s, wu[2] * F.s), ph = 0.29 * F.s, px0 = F.x + hp[0] * F.s - pw / 2, py0 = F.y + 0.035 * F.s;
+        var pw = Math.min(0.42 * F.s, wu[3] * F.s), ph = 0.29 * F.s, px0 = F.x + hp[0] * F.s - pw / 2, py0 = F.y + (hp[1] + hu / 2 + 0.045) * F.s;
         function X(x) { return px0 + (x + 3.2) / 4.8 * pw; }
         function Y(y) { return py0 + (1.5 - y) / 5.1 * ph; }
         ctx.save(); ctx.globalAlpha *= k3;
@@ -4651,8 +4679,8 @@
         ctx.font = font(S * 0.8, SANS, 600); tracking(ctx, 1.1); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillStyle = ink(on ? 'brassD' : 'green', 1); ctx.fillText(names[i], x + w / 2 + 0.55, y + h / 2 + 0.5);
         tracking(ctx, 0); ctx.textBaseline = 'alphabetic';
-        ([[1.8], [6.0], [5.0, 9.2]][i]).forEach(function (a0) {
-          var ra = c - a0;
+        ([[1.8], [1.8], [6.0], [5.0, 9.2]][i]).forEach(function (a0) {   // MBAnalytica's on the cycle's clock, the rest on c
+          var ra = (i ? c : cc) - a0;
           if (!R && ra > 0 && ra < 0.9) {
             ctx.strokeStyle = ink('brassD', 0.6 * (1 - ra / 0.9)); ctx.lineWidth = 1;
             roundRect(ctx, x - ra * 9, y - ra * 9, w + ra * 18, h + ra * 18, h / 2 + ra * 9); ctx.stroke();
@@ -4688,7 +4716,7 @@
       var h = -1;
       if (p) e.hit.forEach(function (q, i) { if (p.x >= q[0] - 4 && p.x <= q[0] + q[2] + 4 && p.y >= q[1] - 4 && p.y <= q[1] + q[3] + 4) h = i; });
       if (h === e.hov) return;
-      e.hov = h; if (e.stage) e.stage.style.cursor = h >= 0 ? 'pointer' : '';
+      e.hov = h; if (e.stage) e.stage.style.cursor = h >= 0 && e.pk[h] ? 'pointer' : '';
       if (h >= 0 && e.pk[h]) { e.caption(e.pk[h].n); e.hint(e.pk[h].tag); } else { e.beat = -2; }
     },
     click: function (e, x, y) {                        // a package opens its card, anywhere else goes on to the next step
